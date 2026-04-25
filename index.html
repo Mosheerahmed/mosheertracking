@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f0f1a">
+<title>MOSHEER TRACKING🎓</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     BACKGROUND & MOBILE NAV
+══════════════════════════════════════ -->
+<div id="bgParticles"></div>
+
+<nav class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-btn active" id="mnavDashboard" onclick="navigateTo('dashboard');updateMobileNav('dashboard')">
+    <i class="fa fa-home"></i><span>الرئيسية</span>
+  </div>
+  <div class="mobile-nav-btn" id="mnavSubjects" onclick="navigateTo('subjects');updateMobileNav('subjects')">
+    <i class="fa fa-book"></i><span>موادي</span>
+  </div>
+  <div class="mobile-nav-btn" id="mnavPomodoro" onclick="navigateTo('pomodoro');updateMobileNav('pomodoro')">
+    <i class="fa fa-clock"></i><span>مؤقت</span>
+  </div>
+  <div class="mobile-nav-btn" id="mnavStats" onclick="navigateTo('stats');updateMobileNav('stats')">
+    <i class="fa fa-chart-bar"></i><span>إحصائيات</span>
+  </div>
+  <div class="mobile-nav-btn" id="mnavProfile" onclick="navigateTo('profile');updateMobileNav('profile')">
+    <i class="fa fa-user"></i><span>حسابي</span>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════ -->
+<div id="authScreen">
+  <div class="auth-bg-orb orb1"></div>
+  <div class="auth-bg-orb orb2"></div>
+  <div class="auth-bg-orb orb3"></div>
+
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🎓</div>
+      <h1>MOSHEER TRACKING</h1>
+      <p>منظومتك الذكية للدراسة والتقدم</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">حساب جديد</button>
+    </div>
+
+    <div id="authError" class="auth-error"></div>
+
+    <!-- LOGIN -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label class="form-label">اسم المستخدم</label>
+        <input type="text" id="loginUsername" class="form-input" placeholder="أدخل اسم المستخدم" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">كلمة المرور</label>
+        <div class="relative">
+          <input type="password" id="loginPassword" class="form-input" placeholder="أدخل كلمة المرور" autocomplete="current-password">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="login()">
+        <i class="fa fa-lock"></i> تسجيل الدخول
+      </button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="registerForm" class="hidden">
+      <div class="form-group" style="text-align:center;margin-bottom:16px">
+        <label class="form-label" style="display:block;margin-bottom:10px">صورة الحساب</label>
+        <div style="position:relative;display:inline-block">
+          <div id="regAvatarDisplay" onclick="document.getElementById('regImageInput').click()" style="width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,var(--accent),var(--pink));display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto;cursor:pointer;border:2px solid rgba(255,255,255,0.1);transition:all 0.3s;overflow:hidden;box-shadow:0 8px 25px rgba(124,92,191,0.3)" title="اضغط لرفع صورة">
+            <span id="regAvatarEmoji">👤</span>
+            <img id="regAvatarPreview" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:18px" alt="صورة">
+          </div>
+          <div onclick="document.getElementById('regImageInput').click()" style="position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:var(--accent);border:2px solid var(--bg);border-radius:20px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px">📷</div>
+        </div>
+        <input type="file" id="regImageInput" accept="image/*" style="display:none" onchange="handleRegImageUpload(event)">
+        <div style="margin-top:14px;font-size:11px;color:var(--text2);line-height:1.6">
+          📸 اضغط على الدائرة لاختيار صورة<br>
+          <span style="color:var(--text3)">PNG / JPG — بحد أقصى 3MB</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">الاسم الكامل</label>
+          <input type="text" id="regFullname" class="form-input" placeholder="أدخل اسمك الكامل">
+        </div>
+        <div class="form-group">
+          <label class="form-label">اسم المستخدم</label>
+          <input type="text" id="regUsername" class="form-input" placeholder="أدخل اسم المستخدم" oninput="checkUsernameAvailability(this.value)">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">كلمة المرور</label>
+        <input type="password" id="regPassword" class="form-input" placeholder="8 أحرف على الأقل" oninput="checkPwStrength(this.value)">
+        <div class="pw-strength"><div class="pw-strength-bar" id="pwBar"></div></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">تاريخ الميلاد</label>
+          <input type="date" id="regBirthday" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">الجنس</label>
+          <select id="regGender" class="form-select">
+            <option value="">اختر</option>
+            <option value="male">ذكر 👨</option>
+            <option value="female">أنثى 👩</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">الجنسية</label>
+        <select id="regNationality" class="form-select">
+          <option value="">اختر الجنسية</option>
+          <option value="sa">🇸🇦 سعودي</option>
+          <option value="ae">🇦🇪 إماراتي</option>
+          <option value="kw">🇰🇼 كويتي</option>
+          <option value="qa">🇶🇦 قطري</option>
+          <option value="bh">🇧🇭 بحريني</option>
+          <option value="om">🇴🇲 عُماني</option>
+          <option value="eg">🇪🇬 مصري</option>
+          <option value="jo">🇯🇴 أردني</option>
+          <option value="iq">🇮🇶 عراقي</option>
+          <option value="sy">🇸🇾 سوري</option>
+          <option value="ly">🇱🇾 ليبي</option>
+          <option value="tn">🇹🇳 تونسي</option>
+          <option value="ma">🇲🇦 مغربي</option>
+          <option value="dz">🇩🇿 جزائري</option>
+          <option value="sd">🇸🇩 سوداني</option>
+          <option value="ye">🇾🇪 يمني</option>
+          <option value="other">🌍 أخرى</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="register()">
+        <i class="fa fa-user-plus"></i> إنشاء الحساب
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════ -->
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-logo-icon" style="position:relative">🎓</div>
+      <span style="font-weight:800;background:linear-gradient(135deg,var(--white),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">MOSHEER TRACKING</span>
+      <span style="font-size:10px;font-weight:700;color:var(--accent2);background:rgba(124,92,191,0.15);border:1px solid rgba(124,92,191,0.3);border-radius:5px;padding:1px 5px;margin-right:4px;vertical-align:middle">PRO</span>
+    </div>
+    <div id="liveClock" style="font-family:var(--mono);font-size:13px;color:var(--text2);padding:6px 12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:8px;backdrop-filter:blur(8px);display:none" class="topbar-clock">--:--</div>
+
+    <div class="topbar-actions">
+      <div class="topbar-btn" onclick="toggleSearch()" title="بحث">
+        <i class="fa fa-search"></i>
+      </div>
+      <div class="topbar-btn" onclick="navigateTo('pomodoro')" title="مؤقت Pomodoro" id="pomodoroTopBtn">
+        <i class="fa fa-clock"></i>
+        <span id="pomodoroTopDisplay" style="display:none;position:absolute;top:-8px;right:-8px;background:var(--red);color:white;font-size:9px;font-family:var(--mono);padding:2px 4px;border-radius:4px;font-weight:700"></span>
+      </div>
+      <div class="topbar-btn" onclick="toggleTheme()" title="الوضع الليلي/النهاري" id="themeBtn">
+        <i class="fa fa-moon"></i>
+      </div>
+      <div class="topbar-btn" onclick="toggleNotifPanel()" title="الإشعارات" style="position:relative">
+        <i class="fa fa-bell"></i>
+        <div class="notif-badge" id="notifBadge" style="display:none">0</div>
+      </div>
+      <div class="user-chip" onclick="navigateTo('profile')">
+        <div class="user-avatar" id="userAvatarTop">م</div>
+        <div>
+          <div class="user-name" id="userNameTop">مستخدم</div>
+          <div class="user-level" id="userLevelTop">LVL 1</div>
+        </div>
+      </div>
+      <div class="topbar-btn" onclick="logout()" title="تسجيل خروج">
+        <i class="fa fa-sign-out-alt"></i>
+      </div>
+    </div>
+
+    <div class="xp-bar-top">
+      <div class="xp-bar-fill" id="xpBarTop" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <div class="nav-section-title">الرئيسية</div>
+      <div class="nav-item active" onclick="navigateTo('dashboard')">
+        <i class="nav-icon fa fa-home"></i>
+        <span>لوحة التحكم</span>
+      </div>
+      <div class="nav-item" onclick="navigateTo('subjects')">
+        <i class="nav-icon fa fa-book"></i>
+        <span>موادي</span>
+        <span class="nav-badge" id="subjectCountBadge">0</span>
+      </div>
+
+      <div class="nav-section-title">الأدوات</div>
+      <div class="nav-item" onclick="navigateTo('pomodoro')">
+        <i class="nav-icon fa fa-clock"></i>
+        <span>مؤقت Pomodoro</span>
+      </div>
+      <div class="nav-item" onclick="navigateTo('schedule')">
+        <i class="nav-icon fa fa-calendar"></i>
+        <span>جدول الدراسة</span>
+      </div>
+
+      <div class="nav-section-title">التقدم</div>
+      <div class="nav-item" onclick="navigateTo('achievements')">
+        <i class="nav-icon fa fa-trophy"></i>
+        <span>الإنجازات</span>
+        <span class="nav-badge" id="newAchBadge" style="display:none;background:var(--gold)">جديد</span>
+      </div>
+      <div class="nav-item" onclick="navigateTo('analytics')">
+        <i class="nav-icon fa fa-chart-bar"></i>
+        <span>الإحصائيات</span>
+      </div>
+
+      <div class="nav-section-title">الحساب</div>
+      <div class="nav-item" onclick="navigateTo('profile')">
+        <i class="nav-icon fa fa-user"></i>
+        <span>الملف الشخصي</span>
+      </div>
+      <div class="nav-item" onclick="navigateTo('settings')">
+        <i class="nav-icon fa fa-cog"></i>
+        <span>الإعدادات</span>
+      </div>
+
+      <!-- Streak widget in sidebar -->
+      <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--border)">
+        <div style="background:linear-gradient(135deg,rgba(251,146,60,0.15),rgba(245,200,66,0.08));border:1px solid rgba(251,146,60,0.3);border-radius:var(--radius-sm);padding:14px;text-align:center">
+          <div style="font-size:28px" id="sidebarStreak">🔥</div>
+          <div style="font-size:22px;font-weight:800;color:var(--white);font-family:var(--mono)" id="sidebarStreakNum">0</div>
+          <div style="font-size:11px;color:var(--text2)">يوم متتالي</div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- SEARCH BAR -->
+      <div id="searchBar" style="display:none;margin-bottom:20px">
+        <div class="search-wrap">
+          <i class="search-icon fa fa-search"></i>
+          <input type="text" class="search-input" placeholder="ابحث في المواد والدروس..." oninput="globalSearch(this.value)" id="globalSearchInput">
+        </div>
+        <div id="searchResults" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <!-- ══ DASHBOARD PAGE ══ -->
+      <div id="pageDashboard" class="page active">
+        <div class="welcome-banner" id="welcomeBanner">
+          <div class="welcome-orbs">
+            <div class="wb-orb wb-orb1"></div>
+            <div class="wb-orb wb-orb2"></div>
+            <div class="wb-orb wb-orb3"></div>
+          </div>
+          <div class="welcome-content">
+            <div class="welcome-greeting" id="dashWelcomeName">أهلاً وسهلاً 👋</div>
+            <div class="welcome-sub" id="dashDate"></div>
+            <div class="welcome-quote" id="dashMotivation"></div>
+          </div>
+          <div class="welcome-actions">
+            <button class="wb-btn wb-btn-primary" onclick="openAddSubjectModal()">
+              <i class="fa fa-plus"></i> مادة جديدة
+            </button>
+            <button class="wb-btn wb-btn-glass" onclick="navigateTo('pomodoro')">
+              <i class="fa fa-clock"></i> ابدأ جلسة
+            </button>
+          </div>
+        </div>
+
+        <!-- Level card -->
+        <div class="level-card animate-in">
+          <div class="level-circle">
+            <svg viewBox="0 0 90 90">
+              <defs>
+                <linearGradient id="levelGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#7c5cbf"/>
+                  <stop offset="100%" stop-color="#22d3ee"/>
+                </linearGradient>
+              </defs>
+              <circle class="level-bg" cx="45" cy="45" r="38"/>
+              <circle class="level-fill" id="levelCircle" cx="45" cy="45" r="38"
+                stroke-dasharray="238.76"
+                stroke-dashoffset="238.76"/>
+            </svg>
+            <div class="level-text-inner">
+              <div class="level-num" id="levelNum">1</div>
+              <div class="level-lbl">LVL</div>
+            </div>
+          </div>
+          <div class="level-info">
+            <h3 id="levelTitle">مبتدئ 🌱</h3>
+            <p id="levelDesc">استمر في الدراسة للوصول للمستوى التالي</p>
+            <div class="xp-progress">
+              <div class="xp-progress-fill" id="xpProgressBar" style="width:0%"></div>
+            </div>
+            <div class="xp-label" id="xpLabel">0 / 100 XP</div>
+            <div class="badges-row" id="earnedBadgesRow"></div>
+          </div>
+        </div>
+
+        <!-- Stats grid -->
+        <div class="stats-grid animate-in">
+          <div class="stat-card xp">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-value" id="dashXP">0</div>
+            <div class="stat-label">نقاط XP المكتسبة</div>
+            <div class="stat-change up" id="dashXPChange"><i class="fa fa-arrow-up"></i> اليوم: 0 XP</div>
+          </div>
+          <div class="stat-card streak">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-value" id="dashStreak">0</div>
+            <div class="stat-label">يوم متتالي</div>
+            <div class="stat-change" id="dashStreakMsg" style="color:var(--orange)">حافظ على الاستمرارية!</div>
+          </div>
+          <div class="stat-card lessons">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" id="dashLessons">0</div>
+            <div class="stat-label">درس مكتمل</div>
+            <div class="stat-change up"><i class="fa fa-book"></i> من أصل <span id="dashTotalLessons">0</span></div>
+          </div>
+          <div class="stat-card time">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-value" id="dashPomoSessions">0</div>
+            <div class="stat-label">جلسة Pomodoro</div>
+            <div class="stat-change up"><i class="fa fa-fire"></i> ≈ <span id="dashStudyHours">0</span> ساعة</div>
+          </div>
+        </div>
+
+        <!-- Last lesson widget -->
+        <div class="last-lesson-widget animate-in" id="lastLessonWidget">
+          <div class="last-lesson-icon">📌</div>
+          <div class="last-lesson-text">
+            <h4 id="lastLessonTitle">لم تبدأ بعد</h4>
+            <p id="lastLessonSub">ابدأ بدراسة أول مادة الآن!</p>
+          </div>
+          <i class="fa fa-arrow-left last-lesson-arrow"></i>
+        </div>
+
+        <!-- Heatmap -->
+        <div class="heatmap-wrap animate-in">
+          <div class="heatmap-title">
+            <span>📅</span> نشاطك هذا العام
+            <span style="font-size:13px;color:var(--text2);font-weight:400;margin-right:auto" id="heatmapTotalDays">0 يوم نشاط</span>
+          </div>
+          <div class="heatmap-grid" id="heatmapGrid"></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;color:var(--text3)">
+            <span>أقل</span>
+            <div style="width:14px;height:14px;border-radius:3px;background:var(--border)"></div>
+            <div style="width:14px;height:14px;border-radius:3px" data-level="1" class="heatmap-cell"></div>
+            <div style="width:14px;height:14px;border-radius:3px" data-level="2" class="heatmap-cell"></div>
+            <div style="width:14px;height:14px;border-radius:3px" data-level="3" class="heatmap-cell"></div>
+            <div style="width:14px;height:14px;border-radius:3px" data-level="4" class="heatmap-cell"></div>
+            <span>أكثر</span>
+          </div>
+        </div>
+
+        <!-- Weekly chart -->
+        <div class="chart-wrap animate-in">
+          <div class="heatmap-title"><span>📊</span> نشاط الأسبوع (XP مكتسب)</div>
+          <div class="mini-bars" id="weeklyBars"></div>
+        </div>
+
+        <!-- Quick subjects overview -->
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px" class="animate-in">
+          <div class="heatmap-title"><span>📚</span> تقدمك في المواد</div>
+          <div id="quickSubjectsList" style="display:flex;flex-direction:column;gap:12px;margin-top:4px">
+            <div class="empty-state" style="padding:30px 20px">
+              <div class="empty-icon">📚</div>
+              <div class="empty-title">لا توجد مواد بعد</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SUBJECTS PAGE ══ -->
+      <div id="pageSubjects" class="page">
+        <div class="page-header">
+          <div>
+            <div class="page-title"><i class="fa fa-book" style="color:var(--accent2)"></i> موادي</div>
+            <div class="page-subtitle" id="subjectsSubtitle">إدارة وتتبع تقدمك في كل مادة</div>
+          </div>
+          <button class="add-subject-btn" onclick="openAddSubjectModal()">
+            <i class="fa fa-plus"></i> إضافة مادة
+          </button>
+        </div>
+
+        <div class="subjects-toolbar">
+          <div class="search-wrap">
+            <i class="search-icon fa fa-search"></i>
+            <input type="text" class="search-input" placeholder="ابحث في موادك..." oninput="filterSubjects(this.value)" id="subjectSearchInput">
+          </div>
+          <button class="sort-btn active" onclick="setSortMode('default',this)">الافتراضي</button>
+          <button class="sort-btn" onclick="setSortMode('progress',this)">التقدم</button>
+          <button class="sort-btn" onclick="setSortMode('name',this)">الاسم</button>
+          <button class="sort-btn" onclick="setSortMode('xp',this)">XP</button>
+        </div>
+
+        <div class="subjects-grid" id="subjectsGrid"></div>
+      </div>
+
+      <!-- ══ SUBJECT DETAIL ══ -->
+      <div id="subjectDetail">
+        <div style="margin-bottom:20px">
+          <button class="btn-sm btn-outline" onclick="closeSubjectDetail()">
+            <i class="fa fa-arrow-right"></i> العودة للمواد
+          </button>
+        </div>
+
+        <div class="subject-detail-header animate-in" id="detailHeader"></div>
+
+        <div id="detailTabs" style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+          <button class="sort-btn active" onclick="switchDetailTab('lessons',this)">📚 الدروس</button>
+          <button class="sort-btn" onclick="switchDetailTab('notes',this)">📝 ملاحظات</button>
+          <button class="sort-btn" onclick="switchDetailTab('quiz',this)">🧠 اختبار</button>
+          <button class="sort-btn" onclick="switchDetailTab('stats',this)">📊 إحصائيات</button>
+        </div>
+
+        <div id="detailTabLessons">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+            <div style="font-size:16px;font-weight:700;color:var(--white)">الدروس</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn-sm btn-outline" onclick="openAddLessonModal()">
+                <i class="fa fa-plus"></i> درس جديد
+              </button>
+              <button class="btn-sm btn-accent" onclick="completeAllLessons()">
+                <i class="fa fa-check-double"></i> إكمال الكل
+              </button>
+            </div>
+          </div>
+          <div class="lessons-list" id="lessonsList"></div>
+        </div>
+
+        <div id="detailTabNotes" class="hidden">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px">
+            <div style="font-size:16px;font-weight:700;color:var(--white);margin-bottom:14px">📝 ملاحظات المادة</div>
+            <textarea id="subjectNotesArea" class="lesson-notes-area" style="min-height:200px;width:100%" placeholder="اكتب ملاحظاتك هنا..." oninput="saveSubjectNotes()"></textarea>
+          </div>
+        </div>
+
+        <div id="detailTabQuiz" class="hidden">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px">
+            <div style="font-size:16px;font-weight:700;color:var(--white);margin-bottom:14px">🧠 اختبار المادة</div>
+            <div id="quizArea"></div>
+          </div>
+        </div>
+
+        <div id="detailTabStats" class="hidden">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px">
+            <div style="font-size:16px;font-weight:700;color:var(--white);margin-bottom:14px">📊 إحصائيات المادة</div>
+            <div id="subjectStatsArea"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ POMODORO PAGE ══ -->
+      <div id="pagePomodoro" class="page">
+        <div class="page-header">
+          <div>
+            <div class="page-header" style="flex-wrap:wrap;gap:12px">
+              <div class="page-title"><i class="fa fa-clock" style="color:var(--red)"></i> مؤقت</div>
+              <div style="display:flex;gap:8px">
+                <button class="btn-sm btn-glass" onclick="startWaterReminder()" title="تذكير شرب الماء">💧 تذكير الماء</button>
+                <button class="btn-sm btn-glass" onclick="toggleFocusMode()" title="وضع التركيز الكامل">🎯 تركيز كامل</button>
+              </div>
+            </div>
+            <div class="page-subtitle">ركّز 25 دقيقة، استرح 5 دقائق، كرّر</div>
+          </div>
+        </div>
+        <div class="pomodoro-card">
+          <div class="pomo-modes">
+            <button class="pomo-mode-btn active" onclick="setPomoMode('work',this)">🎯 تركيز (25 دقيقة)</button>
+            <button class="pomo-mode-btn" onclick="setPomoMode('short',this)">☕ استراحة قصيرة (5)</button>
+            <button class="pomo-mode-btn" onclick="setPomoMode('long',this)">🛋️ استراحة طويلة (15)</button>
+          </div>
+
+          <div class="pomodoro-ring">
+            <svg viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="pomoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f87171"/>
+                  <stop offset="100%" stop-color="#fb923c"/>
+                </linearGradient>
+              </defs>
+              <circle class="pomo-bg" cx="100" cy="100" r="85"/>
+              <circle class="pomo-fill" id="pomoCircle" cx="100" cy="100" r="85"
+                stroke="url(#pomoGrad)"
+                stroke-dasharray="534.07"
+                stroke-dashoffset="0"/>
+            </svg>
+            <div class="pomo-inner">
+              <div class="pomo-time" id="pomoTime">25:00</div>
+              <div class="pomo-label" id="pomoLabel">وقت التركيز 🎯</div>
+            </div>
+          </div>
+
+          <div class="pomo-controls">
+            <button class="pomo-btn pomo-stop" onclick="resetPomodoro()" title="إعادة">⏹</button>
+            <button class="pomo-btn pomo-play" onclick="togglePomodoro()" id="pomoPlayBtn">▶</button>
+            <button class="pomo-btn pomo-stop" onclick="skipPomodoro()" title="تخطي">⏭</button>
+          </div>
+
+          <div class="pomo-sessions" id="pomoSessions"></div>
+
+          <div style="margin-top:20px;font-size:13px;color:var(--text2);text-align:center">
+            جلسات مكتملة اليوم: <strong style="color:var(--white)" id="pomoTodayCount">0</strong>
+          </div>
+
+          <div style="margin-top:16px">
+            <select id="pomoSubjectSelect" class="form-select" style="font-size:13px">
+              <option value="">اختر المادة (اختياري)</option>
+            </select>
+          </div>
+
+          <button onclick="enterFocusMode()" class="btn btn-primary" style="margin-top:16px">
+            <i class="fa fa-eye-slash"></i> وضع التركيز الكامل
+          </button>
+        </div>
+      </div>
+
+      <!-- ══ SCHEDULE PAGE ══ -->
+      <div id="pageSchedule" class="page">
+        <div class="page-header">
+          <div>
+            <div class="page-title"><i class="fa fa-calendar" style="color:var(--blue)"></i> جدول الدراسة</div>
+            <div class="page-subtitle">جدول تلقائي مبني على موادك وتقدمك</div>
+          </div>
+          <button class="btn-sm btn-accent" onclick="generateSchedule()">
+            <i class="fa fa-magic"></i> توليد تلقائي
+          </button>
+        </div>
+        <div id="scheduleContent"></div>
+      </div>
+
+      <!-- ══ ACHIEVEMENTS PAGE ══ -->
+      <div id="pageAchievements" class="page">
+        <div class="page-header">
+          <div>
+            <div class="page-title"><i class="fa fa-trophy" style="color:var(--gold)"></i> الإنجازات</div>
+            <div class="page-subtitle" id="achSubtitle">0 إنجاز مكتسب</div>
+          </div>
+        </div>
+        <div class="achievements-grid" id="achievementsGrid"></div>
+      </div>
+
+      <!-- ══ ANALYTICS PAGE ══ -->
+      <div id="pageAnalytics" class="page">
+        <div class="page-header">
+          <div>
+            <div class="page-title"><i class="fa fa-chart-bar" style="color:var(--cyan)"></i> الإحصائيات</div>
+            <div class="page-subtitle">تحليل شامل لأدائك الدراسي</div>
+          </div>
+        </div>
+        <div id="analyticsContent"></div>
+      </div>
+
+      <!-- ══ PROFILE PAGE ══ -->
+      <div id="pageProfile" class="page">
+        <div class="page-header">
+          <div class="page-title"><i class="fa fa-user" style="color:var(--pink)"></i> الملف الشخصي</div>
+        </div>
+        <div id="profileContent"></div>
+      </div>
+
+      <!-- ══ SETTINGS PAGE ══ -->
+      <div id="pageSettings" class="page">
+        <div class="page-header">
+          <div class="page-title"><i class="fa fa-cog" style="color:var(--text2)"></i> الإعدادات</div>
+        </div>
+        <div id="settingsContent"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Mobile nav (bottom) -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-btn active" onclick="navigateTo('dashboard')">
+      <i class="fa fa-home"></i><span>الرئيسية</span>
+    </div>
+    <div class="mobile-nav-btn" onclick="navigateTo('subjects')">
+      <i class="fa fa-book"></i><span>موادي</span>
+    </div>
+    <div class="mobile-nav-btn" onclick="navigateTo('pomodoro')">
+      <i class="fa fa-clock"></i><span>مؤقت</span>
+    </div>
+    <div class="mobile-nav-btn" onclick="navigateTo('achievements')">
+      <i class="fa fa-trophy"></i><span>إنجازات</span>
+    </div>
+    <div class="mobile-nav-btn" onclick="navigateTo('profile')">
+      <i class="fa fa-user"></i><span>حسابي</span>
+    </div>
+  </nav>
+
+</div><!-- end #app -->
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+
+<!-- Add/Edit Subject Modal -->
+<div id="subjectModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="subjectModalTitle">➕ مادة جديدة</div>
+      <div class="modal-close" onclick="closeModal('subjectModal')">✕</div>
+    </div>
+    <input type="hidden" id="editSubjectId">
+    <div class="form-group">
+      <label class="form-label">اسم المادة *</label>
+      <input type="text" id="subjectName" class="form-input" placeholder="مثال: رياضيات، برمجة، إنجليزي...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">وصف قصير</label>
+      <input type="text" id="subjectDesc" class="form-input" placeholder="وصف اختياري للمادة">
+    </div>
+    <div class="form-group">
+      <label class="form-label">عدد الدروس الكلية</label>
+      <input type="number" id="subjectTotalLessons" class="form-input" placeholder="مثال: 30" min="1">
+    </div>
+    <div class="form-group">
+      <label class="form-label">الأيقونة</label>
+      <div class="emoji-grid" id="emojiGrid"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">لون المادة</label>
+      <div class="color-grid" id="colorGrid"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">🔒 قفل بكلمة مرور (اختياري)</label>
+      <input type="password" id="subjectLockPw" class="form-input" placeholder="اتركه فارغاً إذا لا تريد قفل">
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button class="btn btn-primary" onclick="saveSubject()" style="flex:1">حفظ المادة</button>
+      <button class="btn" style="background:var(--bg2);color:var(--text2);flex:0.4" onclick="closeModal('subjectModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Lesson Modal -->
+<div id="lessonModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="lessonModalTitle">📚 درس جديد</div>
+      <div class="modal-close" onclick="closeModal('lessonModal')">✕</div>
+    </div>
+    <input type="hidden" id="editLessonId">
+    <div class="form-group">
+      <label class="form-label">اسم الدرس *</label>
+      <input type="text" id="lessonName" class="form-input" placeholder="مثال: المقدمة، الفصل الأول...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">مستوى الصعوبة</label>
+      <select id="lessonDifficulty" class="form-select">
+        <option value="easy">🟢 سهل</option>
+        <option value="medium">🟡 متوسط</option>
+        <option value="hard">🔴 صعب</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">الأجزاء الفرعية (اضغط Enter لإضافة)</label>
+      <input type="text" id="partInput" class="form-input" placeholder="اكتب جزء ثم اضغط Enter" onkeydown="addPart(event)">
+      <div id="partsPreview" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ملاحظات</label>
+      <textarea id="lessonNotes" class="lesson-notes-area" placeholder="ملاحظاتك على هذا الدرس..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">🎬 رابط الفيديو أو المصدر (اختياري)</label>
+      <input type="url" id="lessonLink" class="form-input" placeholder="https://youtube.com/watch?v=..." oninput="previewLinkInput(this.value)">
+      <div id="lessonLinkPreviewArea" style="margin-top:8px"></div>
+      <div style="margin-top:6px;font-size:11px;color:var(--text2)">💡 روابط يوتيوب ستظهر كفيديو مُضمَّن في الدرس</div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button class="btn btn-primary" onclick="saveLesson()" style="flex:1">حفظ الدرس</button>
+      <button class="btn" style="background:var(--bg2);color:var(--text2);flex:0.4" onclick="closeModal('lessonModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Subject Unlock Modal -->
+<div id="unlockModal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-header">
+      <div class="modal-title">🔒 أدخل كلمة المرور</div>
+      <div class="modal-close" onclick="closeModal('unlockModal')">✕</div>
+    </div>
+    <div id="unlockError" class="auth-error"></div>
+    <div class="form-group">
+      <label class="form-label">كلمة مرور المادة</label>
+      <input type="password" id="unlockPwInput" class="form-input" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter')unlockSubject()">
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-primary" onclick="unlockSubject()" style="flex:1">فتح</button>
+      <button class="btn" style="background:var(--bg2);color:var(--text2);flex:0.4" onclick="closeModal('unlockModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quiz Modal -->
+<div id="quizModal" class="modal-overlay hidden">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title">🧠 اختبار سريع</div>
+      <div class="modal-close" onclick="closeModal('quizModal')">✕</div>
+    </div>
+    <div id="quizModalContent"></div>
+  </div>
+</div>
+
+<!-- Focus Mode -->
+<div id="focusOverlay" class="focus-overlay" style="display:none">
+  <button class="focus-exit" onclick="exitFocusMode()"><i class="fa fa-times"></i> خروج من وضع التركيز</button>
+  <div class="focus-subject" id="focusSubjectName">المادة</div>
+  <div class="focus-lesson" id="focusLessonName">ركّز على دراستك 🎯</div>
+  <div class="focus-pomo-mini" id="focusPomoClock">25:00</div>
+  <button class="btn" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2);width:auto;padding:12px 30px;border-radius:12px;font-family:var(--font);font-size:15px;cursor:pointer" onclick="togglePomodoro()">
+    <i class="fa fa-play" id="focusPlayIcon"></i> تشغيل / إيقاف
+  </button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toastIcon">✅</span>
+  <span id="toastText">تم!</span>
+</div>
+
+<!-- Notifications Panel -->
+<div id="notifPanel" class="notif-panel hidden">
+  <div class="notif-header">🔔 الإشعارات</div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+
+<!-- Confetti container -->
+<div id="confettiContainer"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
